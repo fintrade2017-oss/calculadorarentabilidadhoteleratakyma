@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Profitability Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        
+        .language-selector select {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 300;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .form-section {
+            flex: 2;
+            min-width: 300px;
+            padding: 30px;
+            border-right: 1px solid #eee;
+        }
+        
+        .results-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .calculate-btn, .print-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .calculate-btn:hover, .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .print-btn {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            margin-top: 20px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #3498db;
+        }
+        
+        .result-title {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #27ae60;
+        }
+        
+        .result-value.negative {
+            color: #e74c3c;
+        }
+        
+        .info-box {
+            background: #e8f4fc;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .info-box h3 {
+            margin-top: 0;
+            color: #2980b9;
+        }
+        
+        .formula {
+            background: #f1f2f6;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            font-size: 0.95rem;
+        }
+        
+        .hotel-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .form-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .language-selector {
+                position: static;
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* Estilos para la tabla de costes */
+        .costs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .costs-table th, .costs-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .costs-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .costs-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .costs-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .cost-input {
+            width: 80px;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+        }
+        
+        .cost-amount {
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .total-row {
+            background: #e8f4fc;
+            font-weight: 600;
+        }
+        
+        .reset-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.9rem;
+        }
+        
+        footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 4px solid #dc3545;
+            display: none;
+        }
+        
+        .hotel-name-display {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.5rem;
+            color: #2c3e50;
+            font-weight: 600;
+            display: none;
+        }
+        
+        /* Estilos para la impresión */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .form-section, .language-selector, .calculate-btn, .reset-btn, .print-btn, .info-box, .costs-table, .formula {
+                display: none;
+            }
+            
+            .results-section {
+                border: none;
+                background: white;
+                flex: 100%;
+            }
+            
+            .hotel-name-display {
+                display: block;
+            }
+            
+            header {
+                background: white;
+                color: #2c3e50;
+                border-bottom: 2px solid #3498db;
+            }
+            
+            .subtitle {
+                color: #7f8c8d;
+            }
+            
+            .hotel-icon {
+                display: none;
+            }
+            
+            footer {
+                background: white;
+                color: #7f8c8d;
+                border-top: 1px solid #eee;
+            }
+        }
+        
+        /* Nuevo estilo para el campo de precio de compra recomendado */
+        .recommended-price {
+            background-color: #e8f8f5;
+            border-left: 5px solid #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="language-selector">
+                <select id="languageSelect" onchange="changeLanguage()">
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                    <option value="ru">Русский</option>
+                </select>
+            </div>
+            <div class="hotel-icon">🏨</div>
+            <h1 id="mainTitle">Calculadora de Rentabilidad Hotelera</h1>
+            <p class="subtitle" id="subtitle">Cuenta de explotación y análisis de rentabilidad</p>
+        </header>
+        
+        <div class="hotel-name-display" id="hotelNameDisplay"></div>
+        
+        <div class="content">
+            <section class="form-section">
+                <h2 class="section-title" id="hotelDataTitle">Datos del Hotel</h2>
+                
+                <div class="error-message" id="errorMessage">
+                    Por favor, introduce valores válidos en todos los campos
+                </div>
+                
+                <div class="form-group">
+                    <label for="hotelName" id="hotelNameLabel">Nombre del Hotel</label>
+                    <input type="text" id="hotelName" placeholder="Ej: Hotel Paradise">
+                </div>
+                
+                <div class="form-group">
+                    <label for="rooms" id="roomsLabel">Número de Habitaciones</label>
+                    <input type="number" id="rooms" placeholder="Ej: 120" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="price" id="priceLabel">Precio Medio por Habitación (€)</label>
+                    <input type="number" id="price" placeholder="Ej: 85" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="billing" id="billingLabel">Volumen Bruto de Facturación (€)</label>
+                    <input type="number" id="billing" placeholder="Ej: 1500000" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="investment" id="investmentLabel">Precio de Venta (€)</label>
+                    <input type="number" id="investment" placeholder="Ej: 3200000" min="0" step="0.01">
+                </div>
+                
+                <h2 class="section-title" id="costsTitle">Desglose de Costes Variables</h2>
+                
+                <table class="costs-table" id="costsTable">
+                    <thead>
+                        <tr>
+                            <th id="conceptHeader">Concepto</th>
+                            <th id="percentageHeader">Porcentaje (%)</th>
+                            <th id="amountHeader">Importe (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="personalCostsLabel">Costos de Personal</td>
+                            <td><input type="number" class="cost-input" data-cost="personal" value="30.00" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="personal-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="publicServicesLabel">Servicios Públicos</td>
+                            <td><input type="number" class="cost-input" data-cost="public" value="2.22" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="public-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="maintenanceLabel">Mantenimiento</td>
+                            <td><input type="number" class="cost-input" data-cost="maintenance" value="1.90" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="maintenance-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="depreciationLabel">Depreciación</td>
+                            <td><input type="number" class="cost-input" data-cost="depreciation" value="3.40" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="depreciation-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="insuranceLabel">Seguros</td>
+                            <td><input type="number" class="cost-input" data-cost="insurance" value="1.60" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="insurance-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="legalFeesLabel">Honorarios Legales</td>
+                            <td><input type="number" class="cost-input" data-cost="legal" value="0.82" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="legal-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="securityLabel">Seguridad Privada</td>
+                            <td><input type="number" class="cost-input" data-cost="security" value="5.00" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="security-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="advertisingLabel">Publicidad</td>
+                            <td><input type="number" class="cost-input" data-cost="advertising" value="1.80" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="advertising-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="suppliesLabel">Suministros</td>
+                            <td><input type="number" class="cost-input" data-cost="supplies" value="0.49" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="supplies-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="foodLabel">Comida y Bebidas</td>
+                            <td><input type="number" class="cost-input" data-cost="food" value="6.50" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="food-amount">€ 0.00</td>
+                        </tr>
+                        <tr>
+                            <td id="othersLabel">Otros</td>
+                            <td><input type="number" class="cost-input" data-cost="others" value="0.94" min="0" step="0.01"></td>
+                            <td class="cost-amount" id="others-amount">€ 0.00</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td id="totalCostsLabel"><strong>Total Costes Variables</strong></td>
+                            <td><strong id="total-percentage">54.67%</strong></td>
+                            <td class="cost-amount"><strong id="total-costs">€ 0.00</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <button class="reset-btn" id="resetBtn" onclick="resetCosts()">Restablecer Porcentajes</button>
+                
+                <button class="calculate-btn" id="calculateBtn" onclick="calculate()">Calcular Rentabilidad</button>
+                
+                <div class="info-box">
+                    <h3 id="infoTitle">Información</h3>
+                    <p id="infoText">Esta calculadora estima el beneficio bruto y la rentabilidad sobre inversión de un hotel basándose en los datos operativos y financieros clave.</p>
+                </div>
+            </section>
+            
+            <section class="results-section">
+                <h2 class="section-title" id="resultsTitle">Resultados Financieros</h2>
+                
+                <div class="result-card">
+                    <div class="result-title" id="grossProfitTitle">Beneficio Bruto</div>
+                    <div class="result-value" id="grossProfit">€ 0</div>
+                    <div class="formula" id="grossProfitFormula">Beneficio Bruto = Facturación - Costes Variables</div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-title" id="roiTitle">Rentabilidad sobre Inversión</div>
+                    <div class="result-value" id="roi">0%</div>
+                    <div class="formula" id="roiFormula">ROI = (Beneficio Bruto / Precio de Venta) × 100</div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-title" id="revenuePerRoomTitle">Ingresos por Habitación</div>
+                    <div class="result-value" id="revenuePerRoom">€ 0</div>
+                    <div class="formula" id="revenuePerRoomFormula">Ingresos/Habitación = Facturación / N° Habitaciones</div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-title" id="marginTitle">Margen Bruto</div>
+                    <div class="result-value" id="margin">0%</div>
+                    <div class="formula" id="marginFormula">Margen = (Beneficio Bruto / Facturación) × 100</div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-title" id="occupancyTitle">Ocupación Estimada</div>
+                    <div class="result-value" id="occupancy">0%</div>
+                    <div class="formula" id="occupancyFormula">Ocupación = (Facturación / (Habitaciones × Precio × 365)) × 100</div>
+                </div>
+                
+                <div class="result-card recommended-price">
+                    <div class="result-title" id="recommendedPriceTitle">Precio de Compra Recomendado</div>
+                    <div class="result-value" id="recommendedPrice">€ 0</div>
+                    <div class="formula" id="recommendedPriceFormula">Precio Compra = Beneficio Bruto / 0.05 (para 5% rentabilidad mínima)</div>
+                </div>
+                
+                <button class="print-btn" id="printBtn" onclick="printSummary()">
+                    <span id="printBtnText">Imprimir Resumen</span>
+                </button>
+                
+                <div class="info-box">
+                    <h3 id="interpretationTitle">Interpretación</h3>
+                    <p id="interpretationText">Un ROI superior al 15% generalmente se considera bueno en el sector hotelero. El margen bruto ideal suele estar entre el 60-75% para hoteles bien gestionados. El precio de compra recomendado calcula el máximo precio que debería pagarse para obtener al menos un 5% de rentabilidad.</p>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>© 2025 Takyma Investment Pionner | <a href="#" id="privacyLink">Política de Privacidad</a> | <a href="#" id="termsLink">Términos de Uso</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Traducciones para los tres idiomas
+        const translations = {
+            es: {
+                mainTitle: "Calculadora de Rentabilidad Hotelera",
+                subtitle: "Cuenta de explotación y análisis de rentabilidad",
+                hotelDataTitle: "Datos del Hotel",
+                hotelNameLabel: "Nombre del Hotel",
+                roomsLabel: "Número de Habitaciones",
+                priceLabel: "Precio Medio por Habitación (€)",
+                billingLabel: "Volumen Bruto de Facturación (€)",
+                investmentLabel: "Precio de Venta (€)",
+                costsTitle: "Desglose de Costes Variables",
+                conceptHeader: "Concepto",
+                percentageHeader: "Porcentaje (%)",
+                amountHeader: "Importe (€)",
+                personalCostsLabel: "Costos de Personal",
+                publicServicesLabel: "Servicios Públicos",
+                maintenanceLabel: "Mantenimiento",
+                depreciationLabel: "Depreciación",
+                insuranceLabel: "Seguros",
+                legalFeesLabel: "Honorarios Legales",
+                securityLabel: "Seguridad Privada",
+                advertisingLabel: "Publicidad",
+                suppliesLabel: "Suministros",
+                foodLabel: "Comida y Bebidas",
+                othersLabel: "Otros",
+                totalCostsLabel: "Total Costes Variables",
+                resetBtn: "Restablecer Porcentajes",
+                calculateBtn: "Calcular Rentabilidad",
+                printBtnText: "Imprimir Resumen",
+                infoTitle: "Información",
+                infoText: "Esta calculadora estima el beneficio bruto y la rentabilidad sobre inversión de un hotel basándose en los datos operativos y financieros clave.",
+                resultsTitle: "Resultados Financieros",
+                grossProfitTitle: "Beneficio Bruto",
+                grossProfitFormula: "Beneficio Bruto = Facturación - Costes Variables",
+                roiTitle: "Rentabilidad sobre Inversión",
+                roiFormula: "ROI = (Beneficio Bruto / Precio de Venta) × 100",
+                revenuePerRoomTitle: "Ingresos por Habitación",
+                revenuePerRoomFormula: "Ingresos/Habitación = Facturación / N° Habitaciones",
+                marginTitle: "Margen Bruto",
+                marginFormula: "Margen = (Beneficio Bruto / Facturación) × 100",
+                occupancyTitle: "Ocupación Estimada",
+                occupancyFormula: "Ocupación = (Facturación / (Habitaciones × Precio × 365)) × 100",
+                recommendedPriceTitle: "Precio de Compra Recomendado",
+                recommendedPriceFormula: "Precio Compra = Beneficio Bruto / 0.05 (para 5% rentabilidad mínima)",
+                interpretationTitle: "Interpretación",
+                interpretationText: "Un ROI superior al 15% generalmente se considera bueno en el sector hotelero. El margen bruto ideal suele estar entre el 60-75% para hoteles bien gestionados. El precio de compra recomendado calcula el máximo precio que debería pagarse para obtener al menos un 5% de rentabilidad.",
+                privacyLink: "Política de Privacidad",
+                termsLink: "Términos de Uso",
+                errorMessage: "Por favor, introduce valores válidos en todos los campos",
+                summaryTitle: "Resumen de Rentabilidad Hotelera",
+                dateLabel: "Fecha",
+                hotelNamePrintLabel: "Nombre del Hotel",
+                roomsPrintLabel: "Número de Habitaciones",
+                pricePrintLabel: "Precio Medio por Habitación",
+                billingPrintLabel: "Volumen Bruto de Facturación",
+                investmentPrintLabel: "Precio de Venta",
+                costsPrintLabel: "Costes Variables Totales",
+                grossProfitPrintLabel: "Beneficio Bruto",
+                roiPrintLabel: "Rentabilidad sobre Inversión",
+                revenuePerRoomPrintLabel: "Ingresos por Habitación",
+                marginPrintLabel: "Margen Bruto",
+                occupancyPrintLabel: "Ocupación Estimada",
+                recommendedPricePrintLabel: "Precio de Compra Recomendado"
+            },
+            en: {
+                mainTitle: "Hotel Profitability Calculator",
+                subtitle: "Profit and loss account and profitability analysis",
+                hotelDataTitle: "Hotel Data",
+                hotelNameLabel: "Hotel Name",
+                roomsLabel: "Number of Rooms",
+                priceLabel: "Average Room Price (€)",
+                billingLabel: "Gross Billing Volume (€)",
+                investmentLabel: "Sale Price (€)",
+                costsTitle: "Variable Costs Breakdown",
+                conceptHeader: "Concept",
+                percentageHeader: "Percentage (%)",
+                amountHeader: "Amount (€)",
+                personalCostsLabel: "Personal costs",
+                publicServicesLabel: "Public services",
+                maintenanceLabel: "Maintenance",
+                depreciationLabel: "Depreciation",
+                insuranceLabel: "Insurance",
+                legalFeesLabel: "Legal fees",
+                securityLabel: "Private Security",
+                advertisingLabel: "Advertising",
+                suppliesLabel: "Supplies",
+                foodLabel: "Buy food and drinks",
+                othersLabel: "Others",
+                totalCostsLabel: "Total Variable Costs",
+                resetBtn: "Reset Percentages",
+                calculateBtn: "Calculate Profitability",
+                printBtnText: "Print Summary",
+                infoTitle: "Information",
+                infoText: "This calculator estimates the gross profit and return on investment for a hotel based on key operational and financial data.",
+                resultsTitle: "Financial Results",
+                grossProfitTitle: "Gross Profit",
+                grossProfitFormula: "Gross Profit = Billing - Variable Costs",
+                roiTitle: "Return on Investment",
+                roiFormula: "ROI = (Gross Profit / Sale Price) × 100",
+                revenuePerRoomTitle: "Revenue per Room",
+                revenuePerRoomFormula: "Revenue/Room = Billing / Number of Rooms",
+                marginTitle: "Gross Margin",
+                marginFormula: "Margin = (Gross Profit / Billing) × 100",
+                occupancyTitle: "Estimated Occupancy",
+                occupancyFormula: "Occupancy = (Billing / (Rooms × Price × 365)) × 100",
+                recommendedPriceTitle: "Recommended Purchase Price",
+                recommendedPriceFormula: "Purchase Price = Gross Profit / 0.05 (for 5% minimum profitability)",
+                interpretationTitle: "Interpretation",
+                interpretationText: "An ROI above 15% is generally considered good in the hotel industry. The ideal gross margin is usually between 60-75% for well-managed hotels. The recommended purchase price calculates the maximum price that should be paid to obtain at least a 5% return.",
+                privacyLink: "Privacy Policy",
+                termsLink: "Terms of Use",
+                errorMessage: "Please enter valid values in all fields",
+                summaryTitle: "Hotel Profitability Summary",
+                dateLabel: "Date",
+                hotelNamePrintLabel: "Hotel Name",
+                roomsPrintLabel: "Number of Rooms",
+                pricePrintLabel: "Average Room Price",
+                billingPrintLabel: "Gross Billing Volume",
+                investmentPrintLabel: "Sale Price",
+                costsPrintLabel: "Total Variable Costs",
+                grossProfitPrintLabel: "Gross Profit",
+                roiPrintLabel: "Return on Investment",
+                revenuePerRoomPrintLabel: "Revenue per Room",
+                marginPrintLabel: "Gross Margin",
+                occupancyPrintLabel: "Estimated Occupancy",
+                recommendedPricePrintLabel: "Recommended Purchase Price"
+            },
+            ru: {
+                mainTitle: "Калькулятор рентабельности отеля",
+                subtitle: "Счет прибылей и убытков и анализ рентабельности",
+                hotelDataTitle: "Данные об отеле",
+                hotelNameLabel: "Название отеля",
+                roomsLabel: "Количество номеров",
+                priceLabel: "Средняя цена за номер (€)",
+                billingLabel: "Объем валовой выручки (€)",
+                investmentLabel: "Цена продажи (€)",
+                costsTitle: "Детализация переменных затрат",
+                conceptHeader: "Концепция",
+                percentageHeader: "Процент (%)",
+                amountHeader: "Сумма (€)",
+                personalCostsLabel: "Персонал",
+                publicServicesLabel: "Коммунальные услуги",
+                maintenanceLabel: "Обслуживание",
+                depreciationLabel: "Амортизация",
+                insuranceLabel: "Страхование",
+                legalFeesLabel: "Юридические услуги",
+                securityLabel: "Частная охрана",
+                advertisingLabel: "Реклама",
+                suppliesLabel: "Расходные материалы",
+                foodLabel: "Покупка еды и напитков",
+                othersLabel: "Прочее",
+                totalCostsLabel: "Общие переменные затраты",
+                resetBtn: "Сбросить проценты",
+                calculateBtn: "Рассчитать рентабельность",
+                printBtnText: "Печать резюме",
+                infoTitle: "Информация",
+                infoText: "Этот калькулятор оценивает валовую прибыль и рентабельность инвестиций для отеля на основе ключевых операционных и финансовых данных.",
+                resultsTitle: "Финансовые результаты",
+                grossProfitTitle: "Валовая прибыль",
+                grossProfitFormula: "Валовая прибыль = Выручка - Переменные затраты",
+                roiTitle: "Рентабельность инвестиций",
+                roiFormula: "ROI = (Валовая прибыль / Цена продажи) × 100",
+                revenuePerRoomTitle: "Доход на номер",
+                revenuePerRoomFormula: "Доход/номер = Выручка / Количество номеров",
+                marginTitle: "Валовая маржа",
+                marginFormula: "Маржа = (Валовая прибыль / Выручка) × 100",
+                occupancyTitle: "Оценочная заполняемость",
+                occupancyFormula: "Загрузка = (Выручка / (Номера × Цена × 365)) × 100",
+                recommendedPriceTitle: "Рекомендуемая цена покупки",
+                recommendedPriceFormula: "Цена покупки = Валовая прибыль / 0.05 (для минимальной рентабельности 5%)",
+                interpretationTitle: "Интерпретация",
+                interpretationText: "ROI выше 15% обычно считается хорошим в гостиничной индустрии. Идеальная валовая маржа обычно составляет 60-75% для хорошо управляемых отелей. Рекомендуемая цена покупки рассчитывает максимальную цену, которую следует заплатить для получения рентабельности не менее 5%.",
+                privacyLink: "Политика конфиденциальности",
+                termsLink: "Условия использования",
+                errorMessage: "Пожалуйста, введите допустимые значения во все поля",
+                summaryTitle: "Резюме рентабельности отеля",
+                dateLabel: "Дата",
+                hotelNamePrintLabel: "Название отеля",
+                roomsPrintLabel: "Количество номеров",
+                pricePrintLabel: "Средняя цена за номер",
+                billingPrintLabel: "Объем валовой выручки",
+                investmentPrintLabel: "Цена продажи",
+                costsPrintLabel: "Общие переменные затраты",
+                grossProfitPrintLabel: "Валовая прибыль",
+                roiPrintLabel: "Рентабельность инвестиций",
+                revenuePerRoomPrintLabel: "Доход на номер",
+                marginPrintLabel: "Валовая маржа",
+                occupancyPrintLabel: "Оценочная заполняемость",
+                recommendedPricePrintLabel: "Рекомендуемая цена покупки"
+            }
+        };
+        
+        // Cambiar idioma
+        function changeLanguage() {
+            const lang = document.getElementById('languageSelect').value;
+            const trans = translations[lang];
+            
+            // Actualizar todos los textos
+            document.getElementById('mainTitle').textContent = trans.mainTitle;
+            document.getElementById('subtitle').textContent = trans.subtitle;
+            document.getElementById('hotelDataTitle').textContent = trans.hotelDataTitle;
+            document.getElementById('hotelNameLabel').textContent = trans.hotelNameLabel;
+            document.getElementById('roomsLabel').textContent = trans.roomsLabel;
+            document.getElementById('priceLabel').textContent = trans.priceLabel;
+            document.getElementById('billingLabel').textContent = trans.billingLabel;
+            document.getElementById('investmentLabel').textContent = trans.investmentLabel;
+            document.getElementById('costsTitle').textContent = trans.costsTitle;
+            document.getElementById('conceptHeader').textContent = trans.conceptHeader;
+            document.getElementById('percentageHeader').textContent = trans.percentageHeader;
+            document.getElementById('amountHeader').textContent = trans.amountHeader;
+            document.getElementById('personalCostsLabel').textContent = trans.personalCostsLabel;
+            document.getElementById('publicServicesLabel').textContent = trans.publicServicesLabel;
+            document.getElementById('maintenanceLabel').textContent = trans.maintenanceLabel;
+            document.getElementById('depreciationLabel').textContent = trans.depreciationLabel;
+            document.getElementById('insuranceLabel').textContent = trans.insuranceLabel;
+            document.getElementById('legalFeesLabel').textContent = trans.legalFeesLabel;
+            document.getElementById('securityLabel').textContent = trans.securityLabel;
+            document.getElementById('advertisingLabel').textContent = trans.advertisingLabel;
+            document.getElementById('suppliesLabel').textContent = trans.suppliesLabel;
+            document.getElementById('foodLabel').textContent = trans.foodLabel;
+            document.getElementById('othersLabel').textContent = trans.othersLabel;
+            document.getElementById('totalCostsLabel').innerHTML = `<strong>${trans.totalCostsLabel}</strong>`;
+            document.getElementById('resetBtn').textContent = trans.resetBtn;
+            document.getElementById('calculateBtn').textContent = trans.calculateBtn;
+            document.getElementById('printBtnText').textContent = trans.printBtnText;
+            document.getElementById('infoTitle').textContent = trans.infoTitle;
+            document.getElementById('infoText').textContent = trans.infoText;
+            document.getElementById('resultsTitle').textContent = trans.resultsTitle;
+            document.getElementById('grossProfitTitle').textContent = trans.grossProfitTitle;
+            document.getElementById('grossProfitFormula').textContent = trans.grossProfitFormula;
+            document.getElementById('roiTitle').textContent = trans.roiTitle;
+            document.getElementById('roiFormula').textContent = trans.roiFormula;
+            document.getElementById('revenuePerRoomTitle').textContent = trans.revenuePerRoomTitle;
+            document.getElementById('revenuePerRoomFormula').textContent = trans.revenuePerRoomFormula;
+            document.getElementById('marginTitle').textContent = trans.marginTitle;
+            document.getElementById('marginFormula').textContent = trans.marginFormula;
+            document.getElementById('occupancyTitle').textContent = trans.occupancyTitle;
+            document.getElementById('occupancyFormula').textContent = trans.occupancyFormula;
+            document.getElementById('recommendedPriceTitle').textContent = trans.recommendedPriceTitle;
+            document.getElementById('recommendedPriceFormula').textContent = trans.recommendedPriceFormula;
+            document.getElementById('interpretationTitle').textContent = trans.interpretationTitle;
+            document.getElementById('interpretationText').textContent = trans.interpretationText;
+            document.getElementById('privacyLink').textContent = trans.privacyLink;
+            document.getElementById('termsLink').textContent = trans.termsLink;
+            document.getElementById('errorMessage').textContent = trans.errorMessage;
+            
+            // Actualizar el atributo lang del HTML
+            document.documentElement.lang = lang;
+        }
+        
+        // Valores iniciales de los porcentajes
+        const defaultPercentages = {
+            personal: 30.00,
+            public: 2.22,
+            maintenance: 1.90,
+            depreciation: 3.40,
+            insurance: 1.60,
+            legal: 0.82,
+            security: 5.00,
+            advertising: 1.80,
+            supplies: 0.49,
+            food: 6.50,
+            others: 0.94
+        };
+        
+        // Restablecer porcentajes a valores predeterminados
+        function resetCosts() {
+            Object.keys(defaultPercentages).forEach(key => {
+                document.querySelector(`[data-cost="${key}"]`).value = defaultPercentages[key];
+            });
+            updateCosts();
+        }
+        
+        // Actualizar los importes de los costes
+        function updateCosts() {
+            const billing = parseFloat(document.getElementById('billing').value) || 0;
+            let totalPercentage = 0;
+            let totalCosts = 0;
+            
+            // Calcular cada coste
+            Object.keys(defaultPercentages).forEach(key => {
+                const percentage = parseFloat(document.querySelector(`[data-cost="${key}"]`).value) || 0;
+                const amount = billing * (percentage / 100);
+                
+                document.getElementById(`${key}-amount`).textContent = `€ ${formatNumber(amount)}`;
+                
+                totalPercentage += percentage;
+                totalCosts += amount;
+            });
+            
+            // Actualizar totales
+            document.getElementById('total-percentage').textContent = `${formatNumber(totalPercentage)}%`;
+            document.getElementById('total-costs').textContent = `€ ${formatNumber(totalCosts)}`;
+            
+            // Guardar el total para usarlo en el cálculo
+            window.totalVariableCosts = totalCosts;
+            
+            // Recalcular resultados automáticamente
+            calculate();
+        }
+        
+        // Calcular resultados financieros
+        function calculate() {
+            // Ocultar mensaje de error
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // Obtener valores del formulario
+            const hotelName = document.getElementById('hotelName').value || 'Hotel sin nombre';
+            const rooms = parseFloat(document.getElementById('rooms').value) || 0;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const billing = parseFloat(document.getElementById('billing').value) || 0;
+            const investment = parseFloat(document.getElementById('investment').value) || 0;
+            
+            // Obtener costes variables de la tabla
+            const costs = window.totalVariableCosts || 0;
+            
+            // Actualizar nombre del hotel para impresión
+            document.getElementById('hotelNameDisplay').textContent = hotelName;
+            
+            // Validar datos básicos
+            if (rooms <= 0 || billing <= 0 || investment <= 0) {
+                // Mostrar mensaje de error si faltan datos
+                if (rooms > 0 || billing > 0 || investment > 0) {
+                    document.getElementById('errorMessage').style.display = 'block';
+                }
+                
+                // Establecer valores en 0
+                document.getElementById('grossProfit').textContent = `€ ${formatNumber(0)}`;
+                document.getElementById('roi').textContent = `${formatNumber(0)}%`;
+                document.getElementById('revenuePerRoom').textContent = `€ ${formatNumber(0)}`;
+                document.getElementById('margin').textContent = `${formatNumber(0)}%`;
+                document.getElementById('occupancy').textContent = `${formatNumber(0)}%`;
+                document.getElementById('recommendedPrice').textContent = `€ ${formatNumber(0)}`;
+                
+                // Quitar clase negativa
+                document.getElementById('grossProfit').classList.remove('negative');
+                document.getElementById('roi').classList.remove('negative');
+                document.getElementById('margin').classList.remove('negative');
+                
+                return;
+            }
+            
+            // Cálculos financieros
+            const grossProfit = billing - costs;
+            const roi = investment > 0 ? (grossProfit / investment) * 100 : 0;
+            const revenuePerRoom = rooms > 0 ? billing / rooms : 0;
+            const margin = billing > 0 ? (grossProfit / billing) * 100 : 0;
+            const occupancy = rooms > 0 && price > 0 ? (billing / (rooms * price * 365)) * 100 : 0;
+            
+            // Calcular el precio de compra recomendado para una rentabilidad mínima del 5%
+            const minROI = 5; // 5%
+            const recommendedPrice = grossProfit > 0 ? grossProfit / (minROI / 100) : 0;
+            
+            // Guardar los valores para usarlos en la impresión
+            window.currentResults = {
+                hotelName,
+                rooms,
+                price,
+                billing,
+                investment,
+                costs,
+                grossProfit,
+                roi,
+                revenuePerRoom,
+                margin,
+                occupancy,
+                recommendedPrice
+            };
+            
+            // Mostrar resultados
+            document.getElementById('grossProfit').textContent = `€ ${formatNumber(grossProfit)}`;
+            document.getElementById('roi').textContent = `${formatNumber(roi)}%`;
+            document.getElementById('revenuePerRoom').textContent = `€ ${formatNumber(revenuePerRoom)}`;
+            document.getElementById('margin').textContent = `${formatNumber(margin)}%`;
+            document.getElementById('occupancy').textContent = `${formatNumber(occupancy)}%`;
+            document.getElementById('recommendedPrice').textContent = `€ ${formatNumber(recommendedPrice)}`;
+            
+            // Cambiar color si hay pérdidas
+            document.getElementById('grossProfit').classList.toggle('negative', grossProfit < 0);
+            document.getElementById('roi').classList.toggle('negative', roi < 0);
+            document.getElementById('margin').classList.toggle('negative', margin < 0);
+        }
+        
+        // Formatear números
+        function formatNumber(num) {
+            return num.toLocaleString('es-ES', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+        
+        // Imprimir resumen
+        function printSummary() {
+            // Obtener el idioma actual
+            const lang = document.getElementById('languageSelect').value;
+            const trans = translations[lang];
+            
+            // Verificar si tenemos resultados calculados
+            if (!window.currentResults) {
+                alert(trans.errorMessage);
+                return;
+            }
+            
+            // Obtener valores actuales
+            const {
+                hotelName,
+                rooms,
+                price,
+                billing,
+                investment,
+                costs,
+                grossProfit,
+                roi,
+                revenuePerRoom,
+                margin,
+                occupancy,
+                recommendedPrice
+            } = window.currentResults;
+            
+            // Crear contenido HTML para imprimir
+            const printContent = `
+                <!DOCTYPE html>
+                <html lang="${lang}">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${trans.summaryTitle}</title>
+                    <style>
+                        body {
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            margin: 0;
+                            padding: 20px;
+                            color: #333;
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            border-bottom: 2px solid #3498db;
+                            padding-bottom: 15px;
+                        }
+                        .hotel-name {
+                            font-size: 24px;
+                            font-weight: 600;
+                            color: #2c3e50;
+                            margin-bottom: 5px;
+                        }
+                        .title {
+                            font-size: 20px;
+                            color: #7f8c8d;
+                            margin: 0;
+                        }
+                        .date {
+                            font-size: 14px;
+                            color: #95a5a6;
+                            margin-top: 5px;
+                        }
+                        .section {
+                            margin-bottom: 25px;
+                        }
+                        .section-title {
+                            font-size: 18px;
+                            font-weight: 600;
+                            color: #2c3e50;
+                            margin-bottom: 15px;
+                            padding-bottom: 5px;
+                            border-bottom: 1px solid #eee;
+                        }
+                        .data-row {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 10px;
+                            padding: 8px 0;
+                            border-bottom: 1px solid #f1f2f6;
+                        }
+                        .data-label {
+                            font-weight: 500;
+                            color: #555;
+                        }
+                        .data-value {
+                            font-weight: 600;
+                            color: #2c3e50;
+                        }
+                        .results-grid {
+                            display: grid;
+                            grid-template-columns: repeat(2, 1fr);
+                            gap: 15px;
+                        }
+                        .result-card {
+                            background: #f8f9fa;
+                            border-radius: 8px;
+                            padding: 15px;
+                            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+                        }
+                        .result-title {
+                            font-size: 14px;
+                            color: #555;
+                            margin-bottom: 8px;
+                        }
+                        .result-value {
+                            font-size: 20px;
+                            font-weight: 700;
+                            color: #27ae60;
+                        }
+                        .result-value.negative {
+                            color: #e74c3c;
+                        }
+                        .footer {
+                            text-align: center;
+                            margin-top: 40px;
+                            padding-top: 15px;
+                            border-top: 1px solid #eee;
+                            font-size: 12px;
+                            color: #95a5a6;
+                        }
+                        @media print {
+                            body {
+                                padding: 15px;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="hotel-name">${hotelName}</div>
+                        <h1 class="title">${trans.summaryTitle}</h1>
+                        <div class="date">${trans.dateLabel}: ${new Date().toLocaleDateString()}</div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">${trans.hotelDataTitle}</div>
+                        <div class="data-row">
+                            <span class="data-label">${trans.roomsPrintLabel}:</span>
+                            <span class="data-value">${rooms}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">${trans.pricePrintLabel}:</span>
+                            <span class="data-value">€ ${formatNumber(price)}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">${trans.billingPrintLabel}:</span>
+                            <span class="data-value">€ ${formatNumber(billing)}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">${trans.investmentPrintLabel}:</span>
+                            <span class="data-value">€ ${formatNumber(investment)}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">${trans.costsPrintLabel}:</span>
+                            <span class="data-value">€ ${formatNumber(costs)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">${trans.resultsTitle}</div>
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <div class="result-title">${trans.grossProfitPrintLabel}</div>
+                                <div class="result-value ${grossProfit < 0 ? 'negative' : ''}">€ ${formatNumber(grossProfit)}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-title">${trans.roiPrintLabel}</div>
+                                <div class="result-value ${roi < 0 ? 'negative' : ''}">${formatNumber(roi)}%</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-title">${trans.revenuePerRoomPrintLabel}</div>
+                                <div class="result-value">€ ${formatNumber(revenuePerRoom)}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-title">${trans.marginPrintLabel}</div>
+                                <div class="result-value ${margin < 0 ? 'negative' : ''}">${formatNumber(margin)}%</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-title">${trans.occupancyPrintLabel}</div>
+                                <div class="result-value">${formatNumber(occupancy)}%</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-title">${trans.recommendedPricePrintLabel}</div>
+                                <div class="result-value">€ ${formatNumber(recommendedPrice)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="footer">
+                        © 2025 Takyma Investment Pionner
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            // Abrir una nueva ventana con el contenido a imprimir
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            
+            // Esperar a que el contenido se cargue antes de imprimir
+            printWindow.onload = function() {
+                printWindow.print();
+                printWindow.close();
+            };
+        }
+        
+        // Inicializar eventos
+        document.addEventListener('DOMContentLoaded', function() {
+            // Eventos para inputs principales
+            document.querySelectorAll('#rooms, #price, #billing, #investment, #hotelName').forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+            
+            // Eventos para inputs de costes
+            document.querySelectorAll('.cost-input').forEach(input => {
+                input.addEventListener('input', updateCosts);
+            });
+            
+            // Evento para el input de facturación (para actualizar costes)
+            document.getElementById('billing').addEventListener('input', updateCosts);
+            
+            // Calcular valores iniciales
+            updateCosts();
+        });
+    </script>
+</body>
+</html>
